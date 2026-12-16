@@ -1,0 +1,392 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070914"><title>Life RPG</title>
+<meta name="claude:search" content="Life RPG es un rastreador de hábitos gamificado y offline con aspecto de app móvil: clases personalizables, habilidades con nivel y XP, árboles de habilidades en forma de constelación que se desbloquean por nivel, rachas, logros y fotos en todo. Tema nocturno.">
+<style>
+:root{--bg:#070914;--s1:#0e1226;--s2:#161c38;--s3:#222a4d;--ln:rgba(190,205,255,.10);--tx:#e9eeff;--mu:#8a93b8;--gold:#f2c46d;--ac:#7aa2ff;--serif:"Noto Serif","Droid Serif",Georgia,serif;--ab:56px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;outline:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:pan-x pan-y}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden;background-attachment:fixed;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 8%,#fff7,transparent),radial-gradient(1.4px 1.4px at 90% 42%,#fffa,transparent),radial-gradient(1px 1px at 30% 62%,#fff6,transparent),radial-gradient(1.2px 1.2px at 64% 80%,#fff8,transparent),radial-gradient(1px 1px at 8% 90%,#fff6,transparent)}
+img{-webkit-user-drag:none}
+button{font:inherit;color:inherit;border:0;background:none;position:relative;overflow:hidden}
+.tap{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.15);transform:scale(0);animation:rp .55s ease-out forwards;pointer-events:none}@keyframes rp{to{transform:scale(1);opacity:0}}
+#ab{position:fixed;top:0;left:0;right:0;z-index:6;height:var(--ab);display:flex;align-items:center;gap:4px;padding:0 8px;border-bottom:1px solid transparent;transition:background .2s,border-color .2s}
+#ab.solid{background:rgba(7,9,20,.93);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:var(--ln)}
+#ab .ttl{flex:1;font-size:19px;font-weight:600;opacity:0;transform:translateY(6px);transition:.2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}#ab.solid .ttl{opacity:1;transform:none}
+.abb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}#ab.over:not(.solid) .abb{background:rgba(7,9,20,.55)}
+#main{position:fixed;top:0;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;padding:var(--ab) 18px 130px}
+.view.tab{animation:vt .22s ease}.view.push{animation:vp .3s cubic-bezier(.2,.8,.2,1)}.view.pop{animation:vq .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes vt{from{opacity:0;transform:translateY(6px)}}@keyframes vp{from{opacity:0;transform:translateX(40px)}}@keyframes vq{from{opacity:0;transform:translateX(-40px)}}
+.lt{font-size:34px;font-weight:700;letter-spacing:-.5px;margin:6px 0 16px}h2{font-size:21px;font-weight:600}
+.lv,.lvbig,.cb2 .n,.stat b{font-family:var(--serif);font-weight:600}
+.row{display:flex;align-items:center;gap:12px}.sp{flex:1;min-width:0}.mu{color:var(--mu)}.sm{font-size:12.5px}.b{font-weight:600}
+.sec{font-size:14px;font-weight:600;color:var(--gold);margin:26px 2px 10px}
+.btn{background:var(--gold);color:#1a1204;border-radius:16px;padding:14px 20px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--s2);color:var(--tx)}.btn.danger{background:#34131c;color:#ff8a9d}.btn.full{width:100%;margin-top:14px}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.wrap{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;padding:8px 14px;border-radius:10px;background:var(--s2);font-size:13.5px;font-weight:500;color:var(--mu);border:1px solid var(--ln)}.chip.on{background:rgba(242,196,109,.18);color:var(--gold);border-color:rgba(242,196,109,.5)}
+.xp{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin:8px 0 4px}.xp i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ac),var(--gold))}.xp.big{height:9px}
+.hero{display:flex;align-items:center;gap:16px;padding:18px;border-radius:28px;background:linear-gradient(145deg,var(--s2),var(--s1));border:1px solid var(--ln)}
+.rg{position:relative;flex:none}.rg svg{position:absolute;inset:0}.rg .avc{position:absolute;inset:9px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--s3);font-family:var(--serif)}.rg .avc img{width:100%;height:100%;object-fit:cover}
+.lv{font-size:34px;line-height:1.05}
+.days{display:flex;gap:6px;margin:16px 0 2px}.dy{flex:1;text-align:center;padding:9px 0;border-radius:16px;background:var(--s1);color:var(--mu);font-size:11px}.dy b{display:block;font-size:17px;color:var(--tx);font-weight:600}.dy.on{background:var(--s3)}.dy.on b{color:var(--gold)}
+.list{border-radius:22px;background:var(--s1);border:1px solid var(--ln);overflow:hidden}
+.hb,.sr{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--ln)}.hb:last-child,.sr:last-child{border-bottom:0}
+.hi{width:46px;height:46px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:22px;flex:none;overflow:hidden;box-shadow:0 0 0 2px var(--ac)}.hi img{width:100%;height:100%;object-fit:cover}
+.hb.dn .b{color:var(--mu);text-decoration:line-through}.hb.dn .hi{opacity:.55}.hint{margin:8px 4px 0}
+.ck{width:34px;height:34px;border-radius:50%;border:2px solid var(--s3);display:grid;place-items:center;color:transparent;flex:none;transition:.2s}.ck.on{background:var(--gold);border-color:var(--gold);color:#1a1204}.ck.fresh{animation:ckp .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes ckp{from{transform:scale(.6)}}
+.stp{display:flex;align-items:center;gap:4px;background:var(--s2);border-radius:20px;padding:3px}.stp button{width:30px;height:30px;border-radius:50%;background:var(--s3);display:grid;place-items:center}.stp span{min-width:50px;text-align:center;font-size:13px;font-weight:600}.stp .gd{color:var(--gold)}
+.fl{color:#fb923c;display:inline-flex;align-items:center;gap:2px}
+.sr .ico,.ico{width:40px;height:40px;border-radius:12px;background:var(--s2);display:grid;place-items:center;flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ct{position:relative;border-radius:26px;overflow:hidden;min-height:182px;background:linear-gradient(160deg,var(--s3),var(--s1));border:1px solid var(--ln)}
+.ct>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ct .shade,.chero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,20,.15) 20%,rgba(7,9,20,.93))}
+.ct .ci{position:absolute;top:12px;left:14px;font-size:26px}.ct .cb{position:absolute;left:14px;right:14px;bottom:12px}.ct .cn{font-size:18px;font-weight:700}
+.ct .bar{height:4px;border-radius:2px;background:#fff3;margin-top:8px;overflow:hidden}.ct .bar i{display:block;height:100%;background:var(--ac)}
+.chero{position:relative;overflow:hidden;margin:calc(-1*var(--ab)) -18px 0;height:276px;border-radius:0 0 32px 32px;background:linear-gradient(160deg,var(--s3),var(--s1))}
+.chero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.chero .cinfo{position:absolute;left:20px;right:20px;bottom:18px}.chero .ci{font-size:30px}.chero h1{font-size:30px;font-weight:700}
+.tree{position:relative;height:60vh;min-height:340px;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at center,#141a3a 0%,#0a0e22 70%);border:1px solid var(--ln);touch-action:none}
+.tree svg{display:block;touch-action:none}.nl{font:600 12px Roboto,system-ui,sans-serif;fill:#e9eeff;paint-order:stroke;stroke:#070914;stroke-width:3px}
+.tz{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}.tz button{width:38px;height:38px;border-radius:50%;background:#161c38dd;display:grid;place-items:center}
+.tnote{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:var(--mu);font-size:13px;pointer-events:none}
+.empty{text-align:center;padding:40px 14px;color:var(--mu)}.empty h2{color:var(--tx);margin-bottom:6px}
+#fab{transition:transform .25s}#fab.hide{transform:translateY(140px)}
+.fab{position:fixed;right:20px;bottom:calc(86px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;background:var(--gold);color:#1a1204;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:7}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#0a0d20;border-top:1px solid var(--ln)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-weight:500;color:var(--mu);overflow:visible}
+.pill{width:60px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .25s,color .25s,transform .2s}
+nav button.on{color:var(--tx)}nav button.on .pill{background:rgba(242,196,109,.2);color:var(--gold)}nav button:active .pill{transform:scale(.9)}
+#sh{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(3,4,12,.62);animation:fi .2s}#sh.out{animation:fo .18s forwards}#sh.out>div{animation:sd .18s forwards}
+#sh>div{background:var(--s1);width:100%;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:6px 20px calc(24px + env(safe-area-inset-bottom));animation:su .3s cubic-bezier(.2,.9,.25,1);border-top:1px solid var(--ln)}
+.hd{height:30px;display:grid;place-items:center;touch-action:none}.hd i{width:40px;height:4px;border-radius:2px;background:var(--s3)}
+@keyframes fi{from{opacity:0}}@keyframes fo{to{opacity:0}}@keyframes su{from{transform:translateY(100%)}}@keyframes sd{to{transform:translateY(100%)}}
+#dg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(3,4,12,.7);padding:30px;animation:fi .15s}
+#dg>div{background:var(--s2);border-radius:28px;padding:24px 20px 12px 24px;width:100%;max-width:340px;animation:pp .2s ease}@keyframes pp{from{transform:scale(.9);opacity:0}}
+.dga{display:flex;justify-content:flex-end;gap:2px;margin-top:20px}.dga button{padding:10px 16px;border-radius:20px;font-weight:600;color:var(--gold)}
+.fx{background:var(--s2);border-radius:14px;padding:9px 14px 5px;margin:10px 0;border-bottom:2px solid transparent;transition:border-color .2s}.fx:focus-within{border-color:var(--gold)}
+.fx label{display:block;font-size:11.5px;color:var(--mu);font-weight:500}
+.fx input,.fx textarea,.fx select{display:block;width:100%;background:none;border:0;border-radius:0;padding:3px 0 6px;font:inherit;font-size:16px;color:var(--tx);-webkit-user-select:text;user-select:text}
+.fx select option{background:#161c38}
+.gp{margin:16px 0}.gl{font-size:13px;color:var(--mu);font-weight:500;margin:0 2px 8px}
+.seg{display:flex;background:var(--s2);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;padding:10px 6px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--mu)}.seg button.on{background:var(--s3);color:var(--gold)}
+.nm{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:14px;padding:5px}.nm button{width:44px;height:44px;border-radius:11px;background:var(--s3);display:grid;place-items:center}.nm b{font-size:20px;font-weight:600}
+.swr{display:flex;align-items:center;gap:12px;padding:10px 2px;margin-top:8px}
+.sw{position:relative;width:50px;height:30px;flex:none;display:block}.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;z-index:1;padding:0;margin:0}
+.sw i{position:absolute;inset:0;background:var(--s3);border-radius:15px;transition:.2s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--gold)}.sw input:checked+i::after{transform:translateX(20px)}
+.sw8{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sq{width:34px;height:34px;border-radius:50%;border:2px solid transparent}.sq.on{border-color:#fff}
+input[type=color]{padding:2px;height:36px;width:36px;border:0;border-radius:50%;background:none}
+.up{display:flex;align-items:center;gap:12px}.up .pv{width:56px;height:56px;border-radius:16px;background:var(--s2);overflow:hidden;display:grid;place-items:center;font-size:24px;flex:none}.up .pv img{width:100%;height:100%;object-fit:cover}
+.lvbig{font-size:38px;margin-top:14px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.stat div{background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:14px 6px;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold)}.stat span{font-size:12px;color:var(--mu)}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}.heat i{aspect-ratio:1;border-radius:3px;background:var(--s2)}
+.ach{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ach>div{background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:14px}.ach .lk{opacity:.4;filter:grayscale(1)}.ach .e{font-size:24px}
+#cel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(3,4,12,.86);text-align:center}
+#cel svg{position:absolute;width:340px;height:340px}.ray{transform-origin:0 0;animation:ray 1.2s ease-out both}@keyframes ray{from{transform:scale(.2);opacity:0}35%{opacity:1}to{transform:scale(1.2);opacity:0}}
+.cb2{position:relative;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes pop{from{transform:scale(.6);opacity:0}}.cb2 .n{font-size:56px;color:var(--gold)}.cb2 .s{font-size:18px;margin-top:4px}
+.xpf{position:fixed;z-index:60;font-weight:700;font-size:18px;color:var(--gold);pointer-events:none;animation:flt .95s ease-out forwards;text-shadow:0 2px 10px #000}@keyframes flt{from{opacity:0}20%{opacity:1}to{opacity:0;transform:translateY(-54px)}}
+#t{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2a3358;padding:11px 18px;border-radius:14px;z-index:30;display:none;font-weight:500;max-width:90%;text-align:center}
+#spl{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;text-align:center;transition:opacity .45s}#spl svg{animation:sp 1.6s ease-in-out infinite}@keyframes sp{50%{transform:scale(1.12) rotate(8deg)}}#spl div{margin-top:14px;font-size:20px;font-weight:600;letter-spacing:.5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="ab"></div><main id="main"></main><div id="fab"></div><nav id="nv"></nav><div id="sh" onclick="if(event.target===this)closeM()"></div><div id="dg"></div><div id="cel" onclick="this.style.display='none'"></div><div id="t"></div>
+<div id="spl"><div><svg width="72" height="72" viewBox="-12 -12 24 24"><path d="M0-11 2.6-2.6 11 0 2.6 2.6 0 11-2.6 2.6-11 0-2.6-2.6z" fill="#f2c46d"/></svg><div>Life RPG</div></div></div>
+<script>
+const I={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',star:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',gear:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',left:'<path d="M15 18l-6-6 6-6"/>',right:'<path d="M9 18l6-6-6-6"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',check:'<path d="M20 6L9 17l-5-5"/>',flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',center:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',award:'<circle cx="12" cy="8" r="7"/><path d="M8.2 13.9L7 23l5-3 5 3-1.2-9.1"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'};
+const ic=(n,s)=>`<svg width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[n]||''}</svg>`;
+const pad=n=>String(n).padStart(2,'0'),fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const P=s=>new Date(s+'T00:00:00'),add=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return fmt(d)};
+const today=fmt(new Date()),$=id=>document.getElementById(id),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)},cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const DN=['D','L','M','X','J','V','S'],COL=['#7aa2ff','#5eead4','#f2c46d','#f472b6','#a78bfa','#fb923c','#86efac','#f87171'];
+const DEF_RANKS='1=Aprendiz\n5=Explorador\n10=Adepto\n20=Maestro\n30=Leyenda';
+const S={tab:'hoy',cid:null,ct:'tree',edit:false,d:today,classes:[],skills:[],habits:[],ent:[],adj:[],kv:{},draft:null,vws:{},em:new Map(),c:null,tap:null,lp:0,fresh:null};
+const hap=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+function toast(t){const e=$('t');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
+function xpFloat(t){try{const e=document.createElement('div');e.className='xpf';e.textContent=t;const p=S.tap||{x:180,y:300};e.style.left=(p.x-30)+'px';e.style.top=(p.y-40)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}catch(x){}}
+
+/* almacenamiento */
+const STORES=['classes','skills','habits','ent','adj','kv'];let db;
+const open=()=>new Promise(r=>{const q=indexedDB.open('liferpg',1);q.onupgradeneeded=()=>STORES.forEach(n=>{if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:'id'})});q.onsuccess=()=>{db=q.result;r()}});
+const all=n=>new Promise(r=>{const q=db.transaction(n).objectStore(n).getAll();q.onsuccess=()=>r(q.result)});
+const put=(n,o)=>new Promise(r=>{const t=db.transaction(n,'readwrite');t.objectStore(n).put(o);t.oncomplete=r});
+const del=(n,id)=>new Promise(r=>{const t=db.transaction(n,'readwrite');t.objectStore(n).delete(id);t.oncomplete=r});
+async function load(){S.classes=await all('classes');S.skills=await all('skills');S.habits=await all('habits');S.ent=await all('ent');S.adj=await all('adj');const kv=await all('kv');S.kv={};kv.forEach(x=>S.kv[x.id]=x);
+ S.kv.prof=S.kv.prof||{id:'prof',name:'Aventurero',avatar:'',ranks:DEF_RANKS,curve:'normal'};S.kv.ach=S.kv.ach||{id:'ach',map:{}};S.kv.cach=S.kv.cach||{id:'cach',list:[]};reindex()}
+const comp=(f,mx)=>new Promise(r=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,mx/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.82))};i.src=u});
+
+/* niveles */
+const K={easy:60,normal:100,hard:160},need=(L,k)=>Math.round(k*L*(1+L*.12)),pct=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0;
+function lvFrom(t,k,max){t=Math.max(0,t);max=max||999;let L=1,c=0;while(L<max&&t>=c+need(L,k)){c+=need(L,k);L++}return{L,x:t-c,n:need(L,k)}}
+const cls=id=>S.classes.find(c=>c.id===id),skl=id=>S.skills.find(s=>s.id===id),hb=id=>S.habits.find(h=>h.id===id),kOf=c=>K[(c&&c.curve)||'normal'];
+function calc(){const hm=new Map(S.habits.map(h=>[h.id,h])),sk={},cl={},T={g:0,done:0};
+ S.skills.forEach(s=>sk[s.id]=0);S.classes.forEach(c=>cl[c.id]=0);
+ S.ent.forEach(e=>{if(!e.done)return;const h=hm.get(e.hid);if(!h)return;T.done++;const x=h.xp||0,tg=h.targets||[];if(!tg.length)T.g+=x;tg.forEach(t=>{if(t.k==='s'&&t.id in sk)sk[t.id]+=x;else if(t.k==='c'&&t.id in cl)cl[t.id]+=x})});
+ S.adj.forEach(a=>{if(a.k==='s'&&a.tid in sk)sk[a.tid]+=a.x;else if(a.k==='c'&&a.tid in cl)cl[a.tid]+=a.x;else if(a.k==='g')T.g+=a.x});
+ const ct={...cl};S.skills.forEach(s=>{if(s.cid in ct)ct[s.cid]+=sk[s.id]});
+ T.all=T.g+Object.values(ct).reduce((a,b)=>a+b,0);return{sk,ct,T}}
+function reindex(){S.em=new Map(S.ent.map(e=>[e.hid+'|'+e.d,e]));S.c=calc()}
+function skInfo(s){const c=cls(s.cid),k=kOf(c),t=Math.max(0,S.c.sk[s.id]||0),max=s.maxLv||10;
+ if(s.mode==='manual'){const L=Math.min(max,s.lv||1);let a=0;for(let i=1;i<L;i++)a+=need(i,k);return{L,x:Math.max(0,t-a),n:need(L,k),ready:L<max&&t-a>=need(L,k),max}}
+ const r=lvFrom(t,k,max);return{L:r.L,x:r.L>=max?r.n:r.x,n:r.n,ready:false,max}}
+const clsInfo=c=>lvFrom(S.c.ct[c.id]||0,kOf(c),99),chInfo=()=>lvFrom(S.c.T.all,K[S.kv.prof.curve||'normal'],999);
+function unlocked(s,m){if(m[s.id]!=null)return m[s.id];let u=true;if(s.pid){const p=skl(s.pid);u=!p||(unlocked(p,m)&&skInfo(p).L>=(s.unlock||1))}return m[s.id]=u}
+function rank(L){let r='';String(S.kv.prof.ranks||'').split('\n').map(l=>l.split('=')).filter(a=>a.length>1&&+a[0]<=L).sort((a,b)=>+a[0]-+b[0]).forEach(a=>r=a[1].trim());return r||'Aventurero'}
+const snap=()=>({g:chInfo().L,c:Object.fromEntries(S.classes.map(c=>[c.id,clsInfo(c).L])),s:Object.fromEntries(S.skills.map(s=>[s.id,skInfo(s).L]))});
+function diff(a,b){const o=[];if(b.g>a.g)o.push({t:'Nivel '+b.g,s:'Tu personaje sube de nivel, '+rank(b.g)});S.classes.forEach(c=>{if(b.c[c.id]>(a.c[c.id]||1))o.push({t:'Nivel '+b.c[c.id],s:'Clase '+c.name})});S.skills.forEach(s=>{if(b.s[s.id]>(a.s[s.id]||1))o.push({t:'Nivel '+b.s[s.id],s:s.name})});return o}
+function after(a){reindex();const d=diff(a,snap());render();if(d.length){celebrate(d);hap([40,60,90])}checkAch();scheduleAll()}
+function celebrate(l){let r='';for(let i=0;i<16;i++)r+=`<line class="ray" x1="0" y1="-40" x2="0" y2="${i%2?-110:-150}" stroke="${i%2?'#7aa2ff':'#f2c46d'}" stroke-width="3" stroke-linecap="round" transform="rotate(${i*22.5})" style="animation-delay:${i*20}ms"/>`;
+ $('cel').innerHTML=`<svg viewBox="-170 -170 340 340">${r}</svg><div class="cb2"><div class="n">${esc(l[0].t)}</div><div class="s">${esc(l[0].s)}</div>${l.slice(1,4).map(x=>`<div class="mu sm" style="margin-top:6px">${esc(x.t)}, ${esc(x.s)}</div>`).join('')}<div class="mu sm" style="margin-top:22px">Toca para continuar</div></div>`;$('cel').style.display='flex';clearTimeout(celebrate.k);celebrate.k=setTimeout(()=>$('cel').style.display='none',4500)}
+
+/* hábitos */
+const entOf=(hid,d)=>S.em.get(hid+'|'+d),isDone=(h,d)=>{const e=entOf(h.id,d);return !!(e&&e.done)};
+const wkStart=d=>add(d,-((P(d).getDay()+6)%7)),wkCount=(h,w)=>{let n=0;for(let i=0;i<7;i++)if(isDone(h,add(w,i)))n++;return n};
+function isDue(h,d){if(h.arch||(h.created&&d<h.created))return false;const f=h.freq||{kind:'daily'};if(f.kind==='days')return f.days.includes(P(d).getDay());if(f.kind==='weekly')return isDone(h,d)||wkCount(h,wkStart(d))<(f.times||1);return true}
+function streak(h){const f=h.freq||{kind:'daily'};let n=0;
+ if(f.kind==='weekly'){let w=wkStart(today),first=true;for(let i=0;i<150;i++){if(wkCount(h,w)>=(f.times||1))n++;else if(!first)break;first=false;w=add(w,-7)}return n}
+ let d=today;if(!isDone(h,d))d=add(d,-1);
+ for(let i=0;i<500;i++){const due=f.kind==='days'?f.days.includes(P(d).getDay()):true;if(due){if(isDone(h,d))n++;else break}d=add(d,-1)}return n}
+async function setVal(hid,d,v){const h=hb(hid),a=snap();let e=entOf(hid,d);const was=!!(e&&e.done);if(!e){e={id:uid(),hid,d,v:0,done:false};S.ent.push(e)}
+ e.v=Math.max(0,v);e.done=h.type==='check'?e.v>0:e.v>=(h.target||1);
+ if(!e.v){S.ent=S.ent.filter(x=>x!==e);await del('ent',e.id)}else await put('ent',e);
+ const gain=e.done&&!was;if(gain){S.fresh=hid;hap(18)}else hap(8);after(a);if(gain){xpFloat('+'+(h.xp||0)+' XP');setTimeout(()=>S.fresh=null,700)}}
+function rowTap(hid,d){if(S.lp){S.lp=0;return}const h=hb(hid);if(h&&h.type==='check')return setVal(hid,d,isDone(h,d)?0:1)}
+const inner=o=>o.img?`<img src="${o.img}">`:esc(o.icon||'✦');
+function habColor(h){const t=(h.targets||[])[0];if(!t)return '#f2c46d';const c=t.k==='c'?cls(t.id):(skl(t.id)?cls(skl(t.id).cid):null);return c?c.color:'#f2c46d'}
+function habRow(h,d){const e=entOf(h.id,d),dn=e&&e.done,v=e?e.v:0,st=streak(h),stp=h.type==='time'?5:1;
+ const ctrl=h.type==='check'?`<div class="ck${dn?' on':''}${S.fresh===h.id?' fresh':''}">${ic('check',18)}</div>`:`<div class="stp"><button class="noripple" onclick="event.stopPropagation();setVal('${h.id}','${d}',${v-stp})">${ic('minus',15)}</button><span class="${dn?'gd':''}">${v}/${h.target}${h.type==='time'?' min':''}</span><button class="noripple" onclick="event.stopPropagation();setVal('${h.id}','${d}',${v+stp})">${ic('plus',15)}</button></div>`;
+ const wk=h.freq&&h.freq.kind==='weekly'?`, ${wkCount(h,wkStart(d))}/${h.freq.times} esta semana`:'';
+ return `<div class="hb tap${dn?' dn':''}" data-h="${h.id}" style="--ac:${habColor(h)}" onclick="rowTap('${h.id}','${d}')"><div class="hi">${inner(h)}</div><div class="sp"><div class="b">${esc(h.name)}</div><div class="sm mu">+${h.xp||0} XP${st>1?` <span class="fl">${ic('flame',13)}${st}</span>`:''}${wk}</div></div>${ctrl}</div>`}
+
+/* logros */
+const ACH=[['first','Primer paso','Completa tu primer hábito','🌱',x=>x.done>=1],['d10','Constancia','10 hábitos completados','🔁',x=>x.done>=10],['d100','Centenario','100 hábitos completados','💯',x=>x.done>=100],['st7','Semana de fuego','Racha de 7','🔥',x=>x.best>=7],['st30','Imparable','Racha de 30','⚡',x=>x.best>=30],['g5','En marcha','Personaje nivel 5','⭐',x=>x.g>=5],['g10','Adepto','Personaje nivel 10','🌟',x=>x.g>=10],['sk5','Maestría','Una habilidad en nivel 5','🎯',x=>x.sk>=5],['cl3','Tres caminos','Crea 3 clases','🧭',x=>x.cl>=3],['ns10','Cartógrafo','Crea 10 habilidades','🗺️',x=>x.ns>=10],['xp1k','Mil estrellas','Acumula 1000 XP','✨',x=>x.xp>=1000]];
+const ctx=()=>({done:S.c.T.done,xp:S.c.T.all,g:chInfo().L,best:Math.max(0,...S.habits.map(streak)),sk:Math.max(0,...S.skills.map(s=>skInfo(s).L)),cl:S.classes.length,ns:S.skills.length});
+function achMet(a){const c=a.cond||{t:'manual'};try{if(c.t==='skill'){const s=skl(c.id);return !!s&&skInfo(s).L>=c.n}if(c.t==='class'){const k=cls(c.id);return !!k&&clsInfo(k).L>=c.n}if(c.t==='streak'){const h=hb(c.id);return !!h&&streak(h)>=c.n}if(c.t==='count')return S.ent.filter(e=>e.done&&e.hid===c.id).length>=c.n;if(c.t==='xp')return S.c.T.all>=c.n}catch(e){}return false}
+async function checkAch(){const x=ctx(),m=S.kv.ach.map,nw=[],ad=[],L=S.kv.cach.list||[];let paid=false;
+ ACH.forEach(a=>{if(!m[a[0]]&&a[4](x)){m[a[0]]=Date.now();nw.push(a[1])}});
+ L.forEach(a=>{if(!m[a.id]&&a.cond&&a.cond.t!=='manual'&&achMet(a)){m[a.id]=Date.now();nw.push(a.name);if(a.xp&&!a.paid){a.paid=true;paid=true;ad.push({id:uid(),d:today,k:'g',tid:'g',x:a.xp})}}});
+ if(!nw.length)return;await put('kv',S.kv.ach);if(paid)await put('kv',S.kv.cach);
+ const s0=ad.length?snap():null;for(const o of ad){S.adj.push(o);await put('adj',o)}
+ if(ad.length){reindex();render();const d=diff(s0,snap());if(d.length)celebrate(d)}
+ toast('Logro desbloqueado: '+nw.join(', '));hap([30,40,60])}
+
+/* recordatorios */
+function reminders(){const now=Date.now(),out=[];S.habits.forEach(h=>{if(h.arch||!h.rem||!h.rem.on)return;for(let i=0;i<14;i++){const d=add(today,i),f=h.freq||{};if(f.kind==='days'&&!f.days.includes(P(d).getDay()))continue;if(i===0&&isDone(h,d))continue;const t=new Date(d+'T'+(h.rem.time||'20:00')+':00');if(+t>now)out.push({id:hash(h.id+d),t:+t,title:'Life RPG',text:'Toca: '+h.name})}});return out.sort((a,b)=>a.t-b.t).slice(0,150)}
+const scheduleAll=()=>{try{if(window.Android&&Android.schedule)Android.schedule(JSON.stringify(reminders()))}catch(e){}};
+
+/* vistas */
+const empty=(t,s,b)=>`<div class="empty"><h2>${t}</h2><div>${s}</div>${b||''}</div>`;
+function ringAv(pr,pc,sz){const R=sz/2-4,C=2*Math.PI*R;return `<div class="rg" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="#222a4d" stroke-width="4"/><circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="#f2c46d" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*pc/100} ${C}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg><div class="avc" style="font-size:${sz*.34}px">${pr.avatar?`<img src="${pr.avatar}">`:esc((pr.name||'A')[0]).toUpperCase()}</div></div>`}
+function hoyView(){const pr=S.kv.prof,g=chInfo(),D=S.d,due=S.habits.filter(h=>isDue(h,D)),dn=due.filter(h=>isDone(h,D)),pe=due.filter(h=>!isDone(h,D)),strip=Array.from({length:7},(_,i)=>add(today,i-6));
+ let h=`<div class="mu sm" style="margin-top:6px">${cap(P(D).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</div><div class="lt" style="margin-top:0">Hoy</div>`+
+ `<div class="hero tap" onclick="go('per')">${ringAv(pr,pct(g.x,g.n),92)}<div class="sp"><div class="mu sm">${esc(rank(g.L))}</div><div class="lv">Nivel ${g.L}</div><div class="xp"><i style="width:${pct(g.x,g.n)}%"></i></div><div class="sm mu">${Math.round(g.x)} de ${g.n} XP</div></div></div>`+
+ `<div class="days">${strip.map(d=>`<button class="dy${d===D?' on':''}" onclick="S.d='${d}';hap(8);render()">${DN[P(d).getDay()]}<b>${+d.slice(8)}</b></button>`).join('')}</div>`;
+ if(!S.habits.length)return h+empty('Tu aventura empieza aquí','Crea tu primer hábito o parte de una plantilla.',`<div class="acts" style="justify-content:center"><button class="btn" onclick="habForm()">Crear hábito</button><button class="btn ghost" onclick="classForm()">Ver plantillas</button></div>`);
+ if(!due.length)return h+empty('Nada programado','No hay hábitos para este día.');
+ if(pe.length)h+=`<div class="sec">Pendientes</div><div class="list">${pe.map(x=>habRow(x,D)).join('')}</div>`+(S.c.T.done<5?'<div class="mu sm hint">Toca para completar. Mantén pulsado para editar.</div>':'');
+ if(dn.length)h+=`<div class="sec">Hechos, ${dn.length} de ${due.length}</div><div class="list">${dn.map(x=>habRow(x,D)).join('')}</div>`;
+ return h}
+function clsView(){const h=`<div class="lt">Clases</div>`;if(!S.classes.length)return h+empty('Aún no tienes clases','Una clase agrupa habilidades, como Informático o Fitness.',`<div class="acts" style="justify-content:center"><button class="btn" onclick="classForm()">Crear clase</button></div>`);
+ return h+`<div class="grid2">${S.classes.map(c=>{const i=clsInfo(c),n=S.skills.filter(s=>s.cid===c.id).length;return `<div class="ct tap" style="--ac:${c.color}" onclick="openC('${c.id}')">${c.img?`<img src="${c.img}">`:''}<div class="shade"></div><div class="ci">${esc(c.icon||'✦')}</div><div class="cb"><div class="cn">${esc(c.name)}</div><div class="sm">Nivel ${i.L}</div><div class="sm mu">${n} habilidades</div><div class="bar"><i style="width:${pct(i.x,i.n)}%"></i></div></div></div>`}).join('')}</div>`}
+const openC=id=>{S.cid=id;S.ct='tree';S.edit=false;hap(8);render('push')};
+function classView(c){const i=clsInfo(c),sk=S.skills.filter(s=>s.cid===c.id),tab=(k,t)=>`<button class="chip${S.ct===k?' on':''}" onclick="S.ct='${k}';hap(8);render()">${t}</button>`;
+ let h=`<div class="chero" style="--ac:${c.color}">${c.img?`<img src="${c.img}">`:''}<div class="shade"></div><div class="cinfo"><div class="ci">${esc(c.icon||'✦')}</div><h1>${esc(c.name)}</h1><div class="sm">Nivel ${i.L}</div><div class="xp"><i style="width:${pct(i.x,i.n)}%"></i></div><div class="sm mu">${i.x} de ${i.n} XP</div></div></div>`+(c.desc?`<div class="mu" style="margin:14px 2px 0">${esc(c.desc)}</div>`:'')+`<div class="chips" style="margin-top:16px">${tab('tree','Árbol')}${tab('list','Lista')}${tab('hab','Hábitos')}</div>`;
+ if(S.ct==='tree')return h+`<div class="chips"><button class="chip${S.edit?' on':''}" onclick="S.edit=!S.edit;render()">Editar árbol</button>${S.edit?`<button class="chip" onclick="doLayout('${c.id}')">Ordenar</button>`:''}</div>${S.edit?'<div class="mu sm" style="margin:0 2px 8px">Arrastra las estrellas para moverlas. Toca una para editarla.</div>':''}<div class="tree" id="tree"><svg id="tsv" width="100%" height="100%"><defs><clipPath id="cp32"><circle r="28"/></clipPath><clipPath id="cp44"><circle r="40"/></clipPath></defs><g id="tg">${treeSVG(c)}</g></svg>${sk.length?'':'<div class="tnote">Toca + para crear la primera habilidad</div>'}<div class="tz"><button onclick="tz(1.25)">${ic('plus',16)}</button><button onclick="tz(.8)">${ic('minus',16)}</button><button onclick="tz(0)">${ic('center',16)}</button></div></div>`;
+ if(S.ct==='list')return h+skList(c);
+ const hs=S.habits.filter(x=>!x.arch&&(x.targets||[]).some(t=>(t.k==='c'&&t.id===c.id)||(t.k==='s'&&sk.some(s=>s.id===t.id))));
+ return h+(hs.length?`<div class="list">${hs.map(x=>habRow(x,today)).join('')}</div>`:empty('Sin hábitos vinculados','Crea un hábito y vincúlalo a esta clase o a una habilidad para ganar XP.'))}
+function skList(c){const sk=S.skills.filter(s=>s.cid===c.id),m={},rows=[];const walk=(pid,d)=>sk.filter(s=>(s.pid||null)===pid).forEach(s=>{rows.push([s,d]);walk(s.id,d+1)});walk(null,0);
+ return rows.length?`<div class="list">${rows.map(([s,d])=>{const i=skInfo(s),u=unlocked(s,m);return `<div class="hb tap" style="padding-left:${16+d*20}px;opacity:${u?1:.55};--ac:${c.color}" onclick="skillSheet('${s.id}')"><div class="hi">${inner(s)}</div><div class="sp"><div class="b">${esc(s.name)}</div><div class="xp"><i style="width:${u?pct(i.x,i.n):0}%"></i></div></div><div class="sm">${u?'Nv '+i.L:ic('lock',16)}</div></div>`}).join('')}</div>`:empty('Sin habilidades','Toca + para crear la primera.')}
+
+/* árbol de habilidades */
+function nodeSVG(id,x,y,r,c,L,p,u,o,ready){const R=r+5,C=2*Math.PI*R;
+ return `<g class="nd" data-id="${id}" transform="translate(${x},${y})" opacity="${u?1:.5}"><circle r="${R+12}" fill="${c.color}" opacity="${u?.12:0}"/><circle r="${r}" fill="#0e1226" stroke="${u?c.color:'#3a4270'}" stroke-width="2"/>${u&&p>0?`<circle r="${R}" fill="none" stroke="#f2c46d" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90)"/>`:''}${o.img?`<image href="${o.img}" x="${-r+4}" y="${-r+4}" width="${2*r-8}" height="${2*r-8}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp${r})"/>`:`<text y="${r*.3}" text-anchor="middle" font-size="${r*.8}">${esc(o.icon||'✦')}</text>`}<g transform="translate(${r*.72},${r*.72})"><circle r="11" fill="#070914" stroke="${ready?'#f2c46d':u?c.color:'#3a4270'}" stroke-width="1.5"/>${u?`<text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#e9eeff">${L}</text>`:`<text y="4" text-anchor="middle" font-size="10">🔒</text>`}</g><text class="nl" y="${r+22}" text-anchor="middle">${esc(o.name)}</text></g>`}
+function treeSVG(c){const sk=S.skills.filter(s=>s.cid===c.id),m={};let e='',n='';
+ sk.forEach(s=>{const p=s.pid?skl(s.pid):null,u=unlocked(s,m);e+=`<line x1="${p?p.x||0:0}" y1="${p?p.y||0:0}" x2="${s.x||0}" y2="${s.y||0}" stroke="${c.color}" stroke-width="${u?2.4:1.5}" ${u?'':'stroke-dasharray="3 7"'} opacity="${u?.85:.35}"/>`});
+ const ci=clsInfo(c);n+=nodeSVG('core',0,0,44,c,ci.L,pct(ci.x,ci.n),true,c,false);
+ sk.forEach(s=>{const i=skInfo(s);n+=nodeSVG(s.id,s.x||0,s.y||0,32,c,i.L,pct(i.x,i.n),unlocked(s,m),s,i.ready)});return e+n}
+function treeInit(cid){const box=$('tree');if(!box)return;const c=cls(cid);let V=S.vws[cid];if(!V){const r=box.getBoundingClientRect();V=S.vws[cid]={x:r.width/2,y:r.height/2,k:.9}}
+ const apply=()=>$('tg').setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.k})`);apply();
+ const pts=new Map();let st=null,moved=0,raf=0;
+ box.addEventListener('pointerdown',e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
+  if(pts.size===1){const n=e.target.closest&&e.target.closest('.nd'),id=n?n.dataset.id:null;st={id,sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y,node:S.edit&&id&&id!=='core'?skl(id):null};if(st.node){st.nx=st.node.x||0;st.ny=st.node.y||0}}
+  else if(pts.size===2){const a=[...pts.values()];st={pinch:1,d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,k:V.k,cx:(a[0][0]+a[1][0])/2,cy:(a[0][1]+a[1][1])/2,vx:V.x,vy:V.y}}});
+ box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(!st)return;
+  if(st.pinch&&pts.size>=2){const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),k=Math.max(.35,Math.min(2.5,st.k*d/st.d)),r=box.getBoundingClientRect(),wx=(st.cx-r.left-st.vx)/st.k,wy=(st.cy-r.top-st.vy)/st.k;V.k=k;V.x=st.cx-r.left-wx*k;V.y=st.cy-r.top-wy*k;moved=99;apply();return}
+  if(pts.size!==1)return;const dx=e.clientX-st.sx,dy=e.clientY-st.sy;moved=Math.max(moved,Math.hypot(dx,dy));
+  if(st.node){if(moved>6){st.node.x=Math.round(st.nx+dx/V.k);st.node.y=Math.round(st.ny+dy/V.k);if(!raf)raf=requestAnimationFrame(()=>{raf=0;$('tg').innerHTML=treeSVG(c)})}}
+  else if(moved>3){V.x=st.vx+dx;V.y=st.vy+dy;apply()}});
+ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!st)return;
+  if(!st.pinch&&pts.size===0){if(st.node&&moved>6)put('skills',st.node);else if(moved<8&&st.id){hap(10);nodeTap(st.id)}}
+  if(pts.size===0)st=null;else if(pts.size===1){const a=[...pts.values()][0];st={id:null,sx:a[0],sy:a[1],vx:V.x,vy:V.y,node:null};moved=99}};
+ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+ box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect(),k=Math.max(.35,Math.min(2.5,V.k*(e.deltaY<0?1.12:.89))),wx=(e.clientX-r.left-V.x)/V.k,wy=(e.clientY-r.top-V.y)/V.k;V.k=k;V.x=e.clientX-r.left-wx*k;V.y=e.clientY-r.top-wy*k;apply()},{passive:false})}
+function tz(f){const V=S.vws[S.cid],b=$('tree');if(!V||!b)return;const r=b.getBoundingClientRect();if(!f){V.x=r.width/2;V.y=r.height/2;V.k=.9}else{const k=Math.max(.35,Math.min(2.5,V.k*f)),cx=r.width/2,cy=r.height/2,wx=(cx-V.x)/V.k,wy=(cy-V.y)/V.k;V.k=k;V.x=cx-wx*k;V.y=cy-wy*k}$('tg').setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.k})`)}
+const nodeTap=id=>{if(id==='core')classForm(S.cid);else if(S.edit)skillForm(id);else skillSheet(id)};
+function autoLayout(cid){const sk=S.skills.filter(s=>s.cid===cid),ch=id=>sk.filter(s=>(s.pid||null)===id),lv=id=>{const c=ch(id);return c.length?c.reduce((a,s)=>a+lv(s.id),0):1};
+ const place=(id,depth,a0,a1)=>{const c=ch(id);let a=a0;const tot=c.reduce((s,x)=>s+lv(x.id),0)||1;c.forEach(s=>{const w=(a1-a0)*lv(s.id)/tot,mid=a+w/2,r=150*depth;s.x=Math.round(Math.cos(mid)*r);s.y=Math.round(Math.sin(mid)*r);place(s.id,depth+1,a,a+w);a+=w})};place(null,1,-Math.PI/2,Math.PI*1.5)}
+async function doLayout(cid){autoLayout(cid);for(const s of S.skills.filter(x=>x.cid===cid))await put('skills',s);render()}
+function newPos(cid,pid){const sk=S.skills.filter(s=>s.cid===cid),n=sk.filter(s=>(s.pid||null)===(pid||null)).length,p=pid?skl(pid):{x:0,y:0};
+ const base=pid?Math.atan2(p.y||0,p.x||0):-Math.PI/2,a=pid?base+(n%2?1:-1)*Math.ceil(n/2)*.6:base+n*.95;return{x:Math.round((p.x||0)+Math.cos(a)*150),y:Math.round((p.y||0)+Math.sin(a)*150)}}
+
+/* personaje y ajustes */
+function xpByDay(){const hm=new Map(S.habits.map(h=>[h.id,h])),m={};S.ent.forEach(e=>{if(!e.done)return;const h=hm.get(e.hid);if(h)m[e.d]=(m[e.d]||0)+(h.xp||0)*Math.max(1,(h.targets||[]).length)});S.adj.forEach(a=>{m[a.d]=(m[a.d]||0)+a.x});return m}
+function perView(){const pr=S.kv.prof,g=chInfo(),x=ctx(),m=xpByDay(),w0=add(wkStart(today),-15*7),cells=[];let mx=1;Object.values(m).forEach(v=>{if(v>mx)mx=v});
+ for(let i=0;i<112;i++){const d=add(w0,i),v=m[d]||0,l=v>0?Math.ceil(v/mx*4):0;cells.push(`<i style="${d>today?'opacity:.2;':''}${l?`background:rgba(242,196,109,${.2+l*.2})`:''}"></i>`)}
+ const recent=S.ent.filter(e=>e.done).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
+ return `<div class="lt">Personaje</div><div class="hero" style="flex-direction:column;text-align:center;padding:24px">${ringAv(pr,pct(g.x,g.n),128)}<div><div class="mu sm">${esc(rank(g.L))}</div><h2>${esc(pr.name)}</h2><div class="lv">Nivel ${g.L}</div></div><div style="width:100%"><div class="xp big"><i style="width:${pct(g.x,g.n)}%"></i></div><div class="sm mu">${Math.round(g.x)} de ${g.n} XP</div></div></div>`+
+ `<div class="stat" style="margin-top:14px"><div><b>${Math.round(S.c.T.all)}</b><span>XP total</span></div><div><b>${x.done}</b><span>Hábitos hechos</span></div><div><b>${x.best}</b><span>Mejor racha</span></div></div>`+
+ `<div class="sec">Constelaciones</div>`+(S.classes.length?`<div class="list">${S.classes.map(c=>{const i=clsInfo(c);return `<div class="hb tap" style="--ac:${c.color}" onclick="S.tab='cls';openC('${c.id}')"><div class="hi">${inner(c)}</div><div class="sp"><div class="b">${esc(c.name)}</div><div class="xp"><i style="width:${pct(i.x,i.n)}%"></i></div></div><div class="sm">Nv ${i.L}</div></div>`}).join('')}</div>`:'<div class="mu">Aún no hay clases.</div>')+
+ `<div class="sec">Actividad de 16 semanas</div><div class="heat">${cells.join('')}</div>`+
+ achSection()+
+ (recent.length?`<div class="sec">Últimos hábitos</div><div class="list">${recent.map(e=>{const h=hb(e.hid);return h?`<div class="hb"><div class="hi" style="--ac:${habColor(h)}">${inner(h)}</div><div class="sp"><div class="b">${esc(h.name)}</div><div class="sm mu">${e.d===today?'Hoy':e.d}</div></div><div class="sm" style="color:var(--gold)">+${h.xp||0} XP</div></div>`:''}).join('')}</div>`:'')}
+const sr=(i,t,s,oc,tr)=>`<div class="sr tap" ${oc?`onclick="${oc}"`:''}><div class="ico">${ic(i,20)}</div><div class="sp"><div class="b">${t}</div>${s?`<div class="mu sm">${s}</div>`:''}</div>${tr==null?`<span class="mu">${ic('right',18)}</span>`:tr}</div>`;
+function setView(){const pr=S.kv.prof,cv={easy:'Fácil',normal:'Normal',hard:'Difícil'}[pr.curve||'normal'];
+ return `<div class="lt">Ajustes</div><div class="sec" style="margin-top:4px">Personaje</div><div class="list">${sr('user','Nombre',esc(pr.name),"editSet('name')")}<label class="sr tap"><div class="ico">${ic('image',20)}</div><div class="sp"><div class="b">Foto del personaje</div><div class="mu sm">${pr.avatar?'Cambiar foto':'Elegir una foto'}</div></div><span class="mu">${ic('right',18)}</span><input type="file" accept="image/*" hidden onchange="profImg(this)"></label>${sr('award','Rangos por nivel',esc(rank(chInfo().L)),"editSet('ranks')")}${sr('star','Dificultad del nivel',cv,"editSet('curve')")}</div>`+
+ `<div class="sec">Recordatorios</div><div class="list">${sr('bell','Probar notificación','Comprueba que los avisos funcionan','testN()')}</div>`+
+ `<div class="sec">Copia de seguridad</div><div class="list">${sr('download','Exportar copia','Guarda tus datos y fotos en un archivo','exp()')}<label class="sr tap"><div class="ico">${ic('upload',20)}</div><div class="sp"><div class="b">Importar copia</div><div class="mu sm">Recupera una copia guardada</div></div><span class="mu">${ic('right',18)}</span><input type="file" accept=".json,application/json" hidden onchange="imp(this)"></label></div>`+
+ `<button class="btn danger full" style="margin-top:26px" onclick="wipe()">Borrar todos los datos</button>`}
+function editSet(k){const pr=S.kv.prof;let b='';
+ if(k==='name')b=fld('Nombre',`<input id="es_" value="${esc(pr.name)}">`);
+ if(k==='ranks')b=`<div class="mu sm" style="margin:4px 2px">Un rango por línea con el formato nivel=nombre.</div>`+fld('Rangos',`<textarea id="es_" rows="6">${esc(pr.ranks)}</textarea>`);
+ if(k==='curve')b=fld('Cuánto cuesta subir de nivel',seg('es_',[['easy','Fácil'],['normal','Normal'],['hard','Difícil']],pr.curve||'normal'));
+ M(`<h2>${{name:'Nombre del personaje',ranks:'Rangos por nivel',curve:'Dificultad'}[k]}</h2>${b}<button class="btn full" onclick="saveSet('${k}')">Guardar</button>`)}
+async function saveSet(k){const el=$('es_');S.kv.prof[k]=k==='curve'?el.dataset.v:el.value;await put('kv',S.kv.prof);closeM();reindex();render()}
+async function profImg(i){if(!i.files[0])return;S.kv.prof.avatar=await comp(i.files[0],500);await put('kv',S.kv.prof);render()}
+const testN=()=>{if(window.Android&&Android.test)Android.test();else toast('Las notificaciones solo funcionan en el móvil')};
+
+/* render, barra superior y gestos */
+function render(a){const dir=a===1?'tab':(a||'');let h,f='',ab={title:'',acts:[]};
+ if(S.tab==='hoy'){h=hoyView();f='habForm()';ab.title='Hoy'}
+ else if(S.tab==='cls'){const c=S.cid&&cls(S.cid);if(c){h=classView(c);f=S.ct==='hab'?`habForm(null,'${c.id}')`:`skillForm(null,'${c.id}')`;ab={back:"S.cid=null;S.edit=false;render('pop')",title:c.name,acts:[['edit',`classForm('${c.id}')`]],over:1}}else{S.cid=null;h=clsView();f='classForm()';ab.title='Clases'}}
+ else if(S.tab==='per'){h=perView();ab.title='Personaje'}else{h=setView();ab.title='Ajustes'}
+ $('ab').className=ab.over?'over':'';
+ $('ab').innerHTML=(ab.back?`<button class="abb noripple" onclick="${ab.back}">${ic('left',22)}</button>`:'')+`<div class="ttl">${esc(ab.title)}</div>`+ab.acts.map(x=>`<button class="abb noripple" onclick="${x[1]}">${ic(x[0],20)}</button>`).join('');
+ const m=$('main'),y=m.scrollTop;m.innerHTML=`<div class="view ${dir}">${h}</div>`;m.scrollTop=dir?0:y;
+ $('fab').innerHTML=f?`<button class="fab noripple" onclick="${f}">${ic('plus',26)}</button>`:'';$('fab').classList.remove('hide');
+ document.querySelectorAll('#nv button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+ onScroll();if(S.tab==='cls'&&S.cid&&S.ct==='tree')treeInit(S.cid)}
+let lastY=0;function onScroll(){const y=$('main').scrollTop;$('ab').classList.toggle('solid',y>(S.cid&&S.tab==='cls'?180:34));if(Math.abs(y-lastY)>8){$('fab').classList.toggle('hide',y>lastY&&y>90);lastY=y}}
+const go=t=>{hap(8);S.tab=t;S.cid=null;S.edit=false;render('tab')};
+$('nv').innerHTML=[['hoy','sun','Hoy'],['cls','star','Clases'],['per','user','Personaje'],['set','gear','Ajustes']].map(x=>`<button class="noripple" data-t="${x[0]}" onclick="go('${x[0]}')"><span class="pill">${ic(x[1],22)}</span><span>${x[2]}</span></button>`).join('');
+$('main').addEventListener('scroll',onScroll,{passive:true});
+document.addEventListener('pointerdown',e=>{S.tap={x:e.clientX,y:e.clientY};const t=e.target.closest&&e.target.closest('button:not(.noripple),.tap');if(!t||!t.getBoundingClientRect)return;const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');s.className='ripple';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;t.appendChild(s);setTimeout(()=>s.remove(),600)},{passive:true});
+let lpT=0;const mn=$('main');
+mn.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.closest('.hb[data-h]');if(!r)return;S.lp=0;clearTimeout(lpT);lpT=setTimeout(()=>{S.lp=1;hap(25);habForm(r.dataset.h)},520)});
+mn.addEventListener('pointermove',e=>{if(S.tap&&Math.hypot(e.clientX-S.tap.x,e.clientY-S.tap.y)>10)clearTimeout(lpT)});
+['pointerup','pointercancel'].forEach(ev=>mn.addEventListener(ev,()=>clearTimeout(lpT)));
+mn.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* hojas, diálogos y campos */
+let CT=0;
+function sheetDrag(){const s=$('sh'),h=s.querySelector&&s.querySelector('.hd'),box=s.firstChild;if(!h)return;let y0=0,dy=0,on=0;
+ h.addEventListener('pointerdown',e=>{on=1;y0=e.clientY;dy=0;h.setPointerCapture(e.pointerId);box.style.animation='none'});
+ h.addEventListener('pointermove',e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);box.style.transform=`translateY(${dy}px)`});
+ const end=()=>{if(!on)return;on=0;if(dy>110)closeM();else{box.style.transition='transform .2s';box.style.transform='';setTimeout(()=>box.style.transition='',220)}};
+ h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
+const M=h=>{clearTimeout(CT);const s=$('sh');s.classList.remove('out');s.innerHTML='<div><div class="hd"><i></i></div>'+h+'</div>';s.style.display='flex';sheetDrag()};
+const closeM=()=>{const s=$('sh');if(s.style.display!=='flex')return;S.draft=null;s.classList.add('out');CT=setTimeout(()=>{s.style.display='none';s.classList.remove('out')},180)};
+let DGR=null;const dgEnd=v=>{$('dg').style.display='none';if(DGR){const r=DGR;DGR=null;r(v)}};
+const confirmM=(t,b,ok)=>new Promise(r=>{DGR=r;$('dg').innerHTML=`<div><h2>${t}</h2><div class="mu" style="margin-top:8px">${b}</div><div class="dga"><button id="dgc">Cancelar</button><button id="dgo" style="color:#ff8a9d">${ok||'Eliminar'}</button></div></div>`;$('dg').style.display='flex';$('dgc').onclick=()=>dgEnd(false);$('dgo').onclick=()=>dgEnd(true)});
+const fld=(l,i)=>/^<(input|textarea|select)/.test(i)&&!/type="color"/.test(i.slice(0,70))?`<div class="fx"><label>${l}</label>${i}</div>`:`<div class="gp"><div class="gl">${l}</div>${i}</div>`;
+const seg=(id,o,cur,cb)=>`<div class="seg" id="${id}" data-v="${cur}"${cb?` data-cb="${cb}"`:''}>${o.map(([v,t])=>`<button class="noripple${v===cur?' on':''}" data-v="${v}" onclick="segPick('${id}','${v}')">${t}</button>`).join('')}</div>`;
+function segPick(id,v){const s=$(id);s.dataset.v=v;s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));hap(8);if(s.dataset.cb&&window[s.dataset.cb])window[s.dataset.cb]()}
+const nm=(id,v,min,max,st)=>`<div class="nm"><button class="noripple" onclick="nmv('${id}',${-st},${min},${max})">${ic('minus',18)}</button><b id="${id}" data-v="${v}">${v}</b><button class="noripple" onclick="nmv('${id}',${st},${min},${max})">${ic('plus',18)}</button></div>`;
+function nmv(id,d,min,max){const e=$(id),v=Math.max(min,Math.min(max,(+e.dataset.v||0)+d));e.dataset.v=v;e.textContent=v;hap(6)}
+const swr=(l,id,on,sub)=>`<div class="swr"><div class="sp"><div class="b">${l}</div>${sub?`<div class="mu sm">${sub}</div>`:''}</div><label class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><i></i></label></div>`;
+const imgPick=(cur,mx)=>`<div class="up"><div class="pv" id="ip">${cur?`<img src="${cur}">`:'🖼️'}</div><label class="btn ghost">Elegir foto<input type="file" accept="image/*" hidden onchange="addImg(this,${mx})"></label>${cur?`<button class="ib" onclick="S.draft.img='';$('ip').textContent='🖼️'">${ic('minus',16)}</button>`:''}</div>`;
+async function addImg(i,mx){if(!i.files[0])return;S.draft.img=await comp(i.files[0],mx);$('ip').innerHTML=`<img src="${S.draft.img}">`}
+const colorPick=cur=>`<div class="sw8" id="cpk" data-v="${cur}">${COL.map(c=>`<button class="sq noripple${c===cur?' on':''}" style="background:${c}" data-c="${c}" onclick="pickC('${c}')"></button>`).join('')}<input type="color" id="ccu" value="${cur}" oninput="pickC(this.value)"></div>`;
+function pickC(v){$('cpk').dataset.v=v;document.querySelectorAll('#cpk .sq').forEach(x=>x.classList.toggle('on',x.dataset.c===v));$('ccu').value=v}
+const TPL={inf:{n:'Informático',e:'💻',c:'#5eead4',sk:[['Ethical hacking','🕵️',[['Redes','🌐',[['Nmap','📡'],['Wireshark','🦈']]],['Linux','🐧'],['Web','🕸️',[['SQL injection','💉'],['XSS','⚡']]]]],['Programación','⌨️',[['Python','🐍'],['JavaScript','📜'],['Bash','🖥️']]]],h:[['Practicar en un laboratorio','🧪',20,'Ethical hacking'],['Estudiar 30 minutos','📚',10,'Programación']]},
+ fit:{n:'Fitness',e:'🏋️',c:'#fb923c',sk:[['Fuerza','💪',[['Pecho','🛡️'],['Espalda','🦅'],['Piernas','🦵']]],['Cardio','🏃',[['Carrera','👟'],['Resistencia','🫀']]],['Movilidad','🧘']],h:[['Entrenar','🏋️',20,'Fuerza'],['Caminar 30 minutos','🚶',10,'Cardio']]},
+ mus:{n:'Músico',e:'🎸',c:'#a78bfa',sk:[['Técnica','🎼',[['Escalas','🎹'],['Ritmo','🥁']]],['Repertorio','🎵',[['Canciones','🎶']]],['Teoría','📖']],h:[['Practicar 20 minutos','🎸',15,'Técnica']]},
+ esc:{n:'Escritor',e:'✒️',c:'#f472b6',sk:[['Narrativa','📜',[['Personajes','🎭'],['Diálogo','💬']]],['Estilo','🖋️'],['Lectura','📚']],h:[['Escribir 300 palabras','✒️',15,'Narrativa']]}};
+async function addTpl(k){const t=TPL[k],cid=uid(),c={id:cid,name:t.n,icon:t.e,color:t.c,img:'',desc:'',curve:'normal'};S.classes.push(c);await put('classes',c);
+ const made=[],walk=(arr,pid,d)=>arr.forEach(a=>{const s={id:uid(),cid,pid,name:a[0],icon:a[1],img:'',desc:'',mode:'auto',maxLv:10,unlock:d?2:1,x:0,y:0};made.push(s);S.skills.push(s);if(a[2])walk(a[2],s.id,d+1)});walk(t.sk,null,0);autoLayout(cid);for(const s of made)await put('skills',s);
+ for(const a of t.h){const sk=made.find(s=>s.name===a[3]),h={id:uid(),name:a[0],icon:a[1],img:'',type:'check',target:1,freq:{kind:'daily',days:[],times:1},xp:a[2],targets:sk?[{k:'s',id:sk.id}]:[{k:'c',id:cid}],rem:{on:false,time:'20:00'},created:today};S.habits.push(h);await put('habits',h)}
+ closeM();S.tab='cls';reindex();openC(cid);checkAch()}
+const CURVES=[['easy','Fácil'],['normal','Normal'],['hard','Difícil']];
+function classForm(id){const c=id?cls(id):{name:'',icon:'✦',color:COL[0],img:'',desc:'',curve:'normal'};S.draft={id,img:c.img};
+ M(`<h2>${id?'Editar clase':'Nueva clase'}</h2>`+(id?'':`<div class="mu sm" style="margin:6px 2px 8px">Empieza desde una plantilla, o crea la tuya abajo.</div><div class="chips">${Object.keys(TPL).map(k=>`<button class="chip" onclick="addTpl('${k}')">${TPL[k].e} ${TPL[k].n}</button>`).join('')}</div>`)+fld('Nombre',`<input id="cn_" value="${esc(c.name)}">`)+fld('Icono (emoji)',`<input id="ci_" value="${esc(c.icon)}" maxlength="4">`)+fld('Color',colorPick(c.color))+fld('Imagen de portada',imgPick(c.img,1000))+fld('Descripción',`<textarea id="cd_" rows="2">${esc(c.desc)}</textarea>`)+fld('Cuánto cuesta subir de nivel',seg('ck_',CURVES,c.curve||'normal'))+`<div class="row" style="margin-top:22px"><button class="btn sp" onclick="saveClass()">Guardar clase</button>${id?`<button class="btn danger" onclick="delClass('${id}')">${ic('trash',18)}</button>`:''}</div>`)}
+async function saveClass(){const d=S.draft,o={id:d.id||uid(),name:$('cn_').value.trim()||'Sin nombre',icon:$('ci_').value.trim()||'✦',color:$('cpk').dataset.v,img:d.img||'',desc:$('cd_').value,curve:$('ck_').dataset.v},a=snap();
+ await put('classes',o);S.classes=S.classes.filter(x=>x.id!==o.id).concat(o);closeM();after(a);if(!d.id){S.tab='cls';openC(o.id)}}
+async function delClass(id){if(!await confirmM('¿Eliminar la clase?','Se borran también sus habilidades y el XP que dieron.'))return;closeM();
+ for(const s of S.skills.filter(x=>x.cid===id)){await del('skills',s.id);for(const a of S.adj.filter(x=>x.tid===s.id))await del('adj',a.id)}
+ const ids=S.skills.filter(s=>s.cid===id).map(s=>s.id);S.adj=S.adj.filter(a=>!ids.includes(a.tid)&&a.tid!==id);S.skills=S.skills.filter(s=>s.cid!==id);await del('classes',id);S.classes=S.classes.filter(c=>c.id!==id);
+ for(const h of S.habits){const n=(h.targets||[]).filter(t=>(t.k==='c'?cls(t.id):skl(t.id)));if(n.length!==(h.targets||[]).length){h.targets=n;await put('habits',h)}}
+ S.cid=null;reindex();render('pop');scheduleAll()}
+function descendants(id){const o=[id];S.skills.filter(s=>s.pid===id).forEach(s=>o.push(...descendants(s.id)));return o}
+function skillForm(id,cid,pid){const s=id?skl(id):{cid,pid:pid||null,name:'',icon:'✦',img:'',desc:'',mode:'auto',maxLv:10,unlock:1,links:''};cid=s.cid;S.draft={id,img:s.img,cid};
+ const ex=id?descendants(id):[],opts=S.skills.filter(x=>x.cid===cid&&!ex.includes(x.id));
+ M(`<h2>${id?'Editar habilidad':'Nueva habilidad'}</h2>`+fld('Nombre',`<input id="sn_" value="${esc(s.name)}">`)+fld('Icono (emoji)',`<input id="si_" value="${esc(s.icon)}" maxlength="4">`)+fld('Imagen',imgPick(s.img,600))+fld('Depende de',`<select id="sp_"><option value="">Centro de la clase</option>${opts.map(x=>`<option value="${x.id}" ${s.pid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`)+fld('Se desbloquea con este nivel de la habilidad de la que depende',nm('su_',s.unlock||1,1,99,1))+fld('Nivel máximo',nm('sm_',s.maxLv||10,1,99,1))+fld('Cómo sube de nivel',seg('sq_',[['auto','Automático por XP'],['manual','Manual']],s.mode==='manual'?'manual':'auto'))+fld('Descripción',`<textarea id="sd_" rows="3">${esc(s.desc)}</textarea>`)+fld('Recursos y enlaces (uno por línea)',`<textarea id="sl_" rows="2">${esc(s.links)}</textarea>`)+`<div class="row" style="margin-top:22px"><button class="btn sp" onclick="saveSkill()">Guardar habilidad</button>${id?`<button class="btn danger" onclick="delSkill('${id}')">${ic('trash',18)}</button>`:''}</div>`)}
+async function saveSkill(){const d=S.draft,old=d.id?skl(d.id):null,a=snap(),pid=$('sp_').value||null,mode=$('sq_').dataset.v;
+ const o={...(old||{}),id:d.id||uid(),cid:d.cid,pid,name:$('sn_').value.trim()||'Sin nombre',icon:$('si_').value.trim()||'✦',img:d.img||'',desc:$('sd_').value,links:$('sl_').value,mode,maxLv:+$('sm_').dataset.v||10,unlock:+$('su_').dataset.v||1};
+ if(mode==='manual'&&(!old||old.mode!=='manual'))o.lv=old?skInfo(old).L:1;
+ if(!old){const p=newPos(d.cid,pid);o.x=p.x;o.y=p.y}
+ await put('skills',o);S.skills=S.skills.filter(x=>x.id!==o.id).concat(o);closeM();after(a)}
+async function delSkill(id){if(!await confirmM('¿Eliminar la habilidad?','Sus subhabilidades pasan a depender de la anterior.'))return;closeM();const s=skl(id);
+ for(const c of S.skills.filter(x=>x.pid===id)){c.pid=s.pid||null;await put('skills',c)}
+ for(const a of S.adj.filter(x=>x.tid===id))await del('adj',a.id);S.adj=S.adj.filter(a=>a.tid!==id);await del('skills',id);S.skills=S.skills.filter(x=>x.id!==id);
+ for(const h of S.habits){const n=(h.targets||[]).filter(t=>!(t.k==='s'&&t.id===id));if(n.length!==(h.targets||[]).length){h.targets=n;await put('habits',h)}}
+ reindex();render();scheduleAll()}
+function skillSheet(id){const s=skl(id),c=cls(s.cid),i=skInfo(s),m={},u=unlocked(s,m),p=s.pid?skl(s.pid):null,ch=S.skills.filter(x=>x.pid===id),hs=S.habits.filter(h=>(h.targets||[]).some(t=>t.k==='s'&&t.id===id));
+ M(`<div style="--ac:${c.color}"><div class="row"><div class="hi" style="width:64px;height:64px;font-size:30px">${inner(s)}</div><div class="sp"><h2>${esc(s.name)}</h2><div class="mu sm">${esc(c.name)}</div></div><button class="ib" onclick="skillForm('${id}')">${ic('edit',18)}</button></div>`+
+ (u?`<div class="lvbig">Nivel ${i.L} <span class="mu sm" style="font-family:Roboto,sans-serif">de ${i.max}</span></div><div class="xp big"><i style="width:${i.L>=i.max?100:pct(i.x,i.n)}%"></i></div><div class="sm mu">${i.L>=i.max?'Nivel máximo':i.x+' de '+i.n+' XP'}${i.ready?', listo para subir':''}</div>`+
+ `<div class="acts"><button class="chip" onclick="addXP('${id}',5)">+5 XP</button><button class="chip" onclick="addXP('${id}',10)">+10 XP</button><button class="chip" onclick="addXP('${id}',25)">+25 XP</button><button class="chip" onclick="addXP('${id}',-10)">−10 XP</button></div>`+
+ (s.mode==='manual'?`<div class="acts"><button class="btn${i.ready?'':' ghost'}" onclick="lvl('${id}',1)">Subir de nivel</button><button class="btn ghost" onclick="lvl('${id}',-1)">Bajar nivel</button></div>`:''):
+ `<div class="empty" style="padding:22px 0"><h2>Bloqueada</h2><div>Llega al nivel ${s.unlock||1} de ${p?esc(p.name):'la clase'} para desbloquearla.</div></div>`)+
+ (s.desc?`<div class="sec">Descripción</div><div>${esc(s.desc).replace(/\n/g,'<br>')}</div>`:'')+(s.links?`<div class="sec">Recursos</div><div class="mu" style="word-break:break-all">${esc(s.links).replace(/\n/g,'<br>')}</div>`:'')+
+ (hs.length?`<div class="sec">Hábitos que dan XP</div><div class="chips wrap">${hs.map(h=>`<span class="chip">${esc(h.name)}, +${h.xp||0}</span>`).join('')}</div>`:'')+
+ (ch.length?`<div class="sec">Subhabilidades</div><div class="chips wrap">${ch.map(x=>`<button class="chip" onclick="skillSheet('${x.id}')">${esc(x.name)}</button>`).join('')}</div>`:'')+
+ `<button class="btn ghost full" onclick="skillForm(null,'${c.id}','${id}')">${ic('plus',16)} Añadir subhabilidad</button></div>`)}
+async function addXP(sid,x){const a=snap(),o={id:uid(),d:today,k:'s',tid:sid,x};S.adj.push(o);await put('adj',o);hap(10);after(a);if(x>0)xpFloat('+'+x+' XP');skillSheet(sid)}
+async function lvl(sid,d){const s=skl(sid),a=snap();s.lv=Math.max(1,Math.min(s.maxLv||10,(s.lv||1)+d));await put('skills',s);after(a);skillSheet(sid)}
+function tgChips(sel){return S.classes.map(c=>`<div class="sm" style="margin:12px 0 6px;color:${c.color}">${esc(c.name)}</div><div class="chips wrap"><button class="chip tc noripple${sel.includes('c:'+c.id)?' on':''}" data-t="c:${c.id}" onclick="this.classList.toggle('on');hap(6)">Toda la clase</button>${S.skills.filter(s=>s.cid===c.id).map(s=>`<button class="chip tc noripple${sel.includes('s:'+s.id)?' on':''}" data-t="s:${s.id}" onclick="this.classList.toggle('on');hap(6)">${esc(s.name)}</button>`).join('')}</div>`).join('')||'<div class="mu sm">Crea una clase para poder vincular XP.</div>'}
+function habUI(){const t=$('ht_').dataset.v,f=$('hf_').dataset.v;$('hg_').style.display=t==='check'?'none':'block';$('hd_').style.display=f==='days'?'block':'none';$('hw_').style.display=f==='weekly'?'block':'none'}
+function habForm(id,cid){const h=id?hb(id):{name:'',icon:'✦',img:'',type:'check',target:1,freq:{kind:'daily',days:[1,2,3,4,5],times:3},xp:10,targets:cid?[{k:'c',id:cid}]:[],rem:{on:false,time:'20:00'}};S.draft={id,img:h.img};const f=h.freq||{kind:'daily',days:[],times:3},sel=(h.targets||[]).map(t=>t.k+':'+t.id);
+ M(`<h2>${id?'Editar hábito':'Nuevo hábito'}</h2>`+fld('Nombre',`<input id="hn_" value="${esc(h.name)}">`)+fld('Icono (emoji)',`<input id="hi_" value="${esc(h.icon)}" maxlength="4">`)+fld('Imagen',imgPick(h.img,500))+fld('Tipo de hábito',seg('ht_',[['check','Sí o no'],['count','Contador'],['time','Minutos']],h.type||'check','habUI'))+`<div id="hg_" style="display:${h.type==='check'?'none':'block'}">${fld('Objetivo diario',nm('hgv_',h.target||1,1,999,h.type==='time'?5:1))}</div>`+
+ fld('Frecuencia',seg('hf_',[['daily','Cada día'],['days','Días concretos'],['weekly','Por semana']],f.kind,'habUI'))+
+ `<div id="hd_" style="display:${f.kind==='days'?'block':'none'}"><div class="chips wrap">${[1,2,3,4,5,6,0].map(d=>`<button class="chip noripple${(f.days||[]).includes(d)?' on':''}" data-d="${d}" onclick="this.classList.toggle('on');hap(6)">${['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d]}</button>`).join('')}</div></div><div id="hw_" style="display:${f.kind==='weekly'?'block':'none'}">${fld('Veces por semana',nm('hwv_',f.times||3,1,7,1))}</div>`+
+ fld('XP al completarlo',nm('hx_',h.xp==null?10:h.xp,0,500,5))+fld('Da XP a (clases y habilidades)',`<div id="htg">${tgChips(sel)}</div>`)+swr('Recordatorio','hr_',h.rem&&h.rem.on,'Te avisa a la hora que elijas')+fld('Hora del aviso',`<input id="hrt_" type="time" value="${(h.rem&&h.rem.time)||'20:00'}">`)+
+ `<div class="row" style="margin-top:22px"><button class="btn sp" onclick="saveHab()">Guardar hábito</button>${id?`<button class="btn danger" onclick="delHab('${id}')">${ic('trash',18)}</button>`:''}</div>`)}
+async function saveHab(){const d=S.draft,old=d.id?hb(d.id):null,a=snap(),kind=$('hf_').dataset.v,type=$('ht_').dataset.v;
+ const o={...(old||{}),id:d.id||uid(),name:$('hn_').value.trim()||'Hábito',icon:$('hi_').value.trim()||'✦',img:d.img||'',type,target:type==='check'?1:(+$('hgv_').dataset.v||1),
+  freq:{kind,days:[...document.querySelectorAll('#hd_ .chip.on')].map(b=>+b.dataset.d),times:+$('hwv_').dataset.v||3},xp:+$('hx_').dataset.v||0,
+  targets:[...document.querySelectorAll('#htg .tc.on')].map(b=>{const [k,i]=b.dataset.t.split(':');return{k,id:i}}),rem:{on:$('hr_').checked,time:$('hrt_').value||'20:00'},created:old?old.created:today};
+ if(o.freq.kind==='days'&&!o.freq.days.length)o.freq.days=[1,2,3,4,5];
+ await put('habits',o);S.habits=S.habits.filter(x=>x.id!==o.id).concat(o);if(o.rem.on&&window.Android&&Android.askNotif)Android.askNotif();closeM();after(a)}
+async function delHab(id){if(!await confirmM('¿Eliminar el hábito?','También se quita el XP que dio.'))return;closeM();for(const e of S.ent.filter(x=>x.hid===id))await del('ent',e.id);S.ent=S.ent.filter(x=>x.hid!==id);await del('habits',id);S.habits=S.habits.filter(h=>h.id!==id);reindex();render();scheduleAll()}
+
+/* logros propios */
+const ACT=[['manual','Yo lo marco a mano'],['skill','Nivel de una habilidad'],['class','Nivel de una clase'],['streak','Racha de un hábito'],['count','Veces que completo un hábito'],['xp','XP total del personaje']];
+function achSection(){const m=S.kv.ach.map,cl=S.kv.cach.list||[];
+ const card=(id,e,n,d,on,img)=>`<div class="tap${on?'':' lk'}" onclick="achSheet('${id}')"><div class="e">${img?`<img src="${img}" style="width:34px;height:34px;border-radius:10px;object-fit:cover">`:esc(e)}</div><div class="b">${esc(n)}</div><div class="sm mu">${esc(d)}</div></div>`;
+ return `<div class="row" style="margin:26px 2px 10px"><div class="sp" style="font-size:14px;font-weight:600;color:var(--gold)">Logros</div><button class="chip" onclick="achForm()">${ic('plus',14)} Crear logro</button></div><div class="ach">${cl.map(a=>card(a.id,a.icon||'🏆',a.name,a.desc||'Logro personal',!!m[a.id],a.img)).join('')}${ACH.map(a=>card(a[0],a[3],a[1],a[2],!!m[a[0]])).join('')}</div>`}
+function achTarget(t,sel){const o=t==='skill'?S.skills.map(s=>[s.id,s.name+' ('+((cls(s.cid)||{}).name||'')+')']):t==='class'?S.classes.map(c=>[c.id,c.name]):(t==='streak'||t==='count')?S.habits.map(h=>[h.id,h.name]):[];return o.map(([v,n])=>`<option value="${v}" ${v===sel?'selected':''}>${esc(n)}</option>`).join('')}
+function achUI(){const t=$('at_').value;$('atg_').style.display=['skill','class','streak','count'].includes(t)?'block':'none';$('anw_').style.display=t==='manual'?'none':'block';$('atsel_').innerHTML=achTarget(t,'')}
+function achForm(id){const a=id?S.kv.cach.list.find(x=>x.id===id):{name:'',desc:'',icon:'🏆',img:'',cond:{t:'manual',id:'',n:1},xp:0},c=a.cond||{t:'manual',n:1};S.draft={id,img:a.img};
+ M(`<h2>${id?'Editar logro':'Nuevo logro'}</h2>`+fld('Nombre',`<input id="aN_" value="${esc(a.name)}">`)+fld('Descripción',`<input id="aD_" value="${esc(a.desc)}">`)+fld('Icono (emoji)',`<input id="aI_" value="${esc(a.icon)}" maxlength="4">`)+fld('Imagen',imgPick(a.img,300))+fld('Se consigue por',`<select id="at_" onchange="achUI()">${ACT.map(([k,t])=>`<option value="${k}" ${c.t===k?'selected':''}>${t}</option>`).join('')}</select>`)+`<div id="atg_" style="display:${['skill','class','streak','count'].includes(c.t)?'block':'none'}">${fld('Cuál',`<select id="atsel_">${achTarget(c.t,c.id)}</select>`)}</div><div id="anw_" style="display:${c.t==='manual'?'none':'block'}">${fld('Cantidad que hay que alcanzar',`<input id="an_" type="number" min="1" value="${c.n||1}">`)}</div>`+fld('XP de recompensa, opcional',nm('ax_',a.xp||0,0,1000,10))+`<div class="row" style="margin-top:22px"><button class="btn sp" onclick="saveAch()">Guardar logro</button>${id?`<button class="btn danger" onclick="delAch('${id}')">${ic('trash',18)}</button>`:''}</div>`)}
+async function saveAch(){const d=S.draft,t=$('at_').value,L=S.kv.cach.list,old=d.id?L.find(x=>x.id===d.id):null;
+ const o={...(old||{}),id:d.id||'c_'+uid(),name:$('aN_').value.trim()||'Logro',desc:$('aD_').value.trim(),icon:$('aI_').value.trim()||'🏆',img:d.img||'',cond:{t,id:(t==='manual'||t==='xp')?'':($('atsel_').value||''),n:Math.max(1,+$('an_').value||1)},xp:+$('ax_').dataset.v||0};
+ S.kv.cach.list=old?L.map(x=>x.id===o.id?o:x):L.concat(o);await put('kv',S.kv.cach);closeM();render();checkAch()}
+async function delAch(id){if(!await confirmM('¿Eliminar el logro?','Se quita de tu lista.'))return;closeM();S.kv.cach.list=S.kv.cach.list.filter(x=>x.id!==id);delete S.kv.ach.map[id];await put('kv',S.kv.cach);await put('kv',S.kv.ach);render()}
+function condTxt(a){const c=a.cond||{},n=(c.t==='skill'&&skl(c.id))?skl(c.id).name:(c.t==='class'&&cls(c.id))?cls(c.id).name:(hb(c.id)||{}).name;
+ return {manual:'Lo marcas tú cuando lo consigas',skill:`Llega al nivel ${c.n} en ${esc(n||'la habilidad')}`,class:`Llega al nivel ${c.n} en la clase ${esc(n||'')}`,streak:`Racha de ${c.n} en ${esc(n||'el hábito')}`,count:`Completa ${esc(n||'el hábito')} ${c.n} veces`,xp:`Acumula ${c.n} XP`}[c.t]||''}
+function achSheet(id){const cu=S.kv.cach.list.find(x=>x.id===id),pa=ACH.find(x=>x[0]===id),a=cu?{name:cu.name,desc:cu.desc,icon:cu.icon,img:cu.img}:{name:pa[1],desc:pa[2],icon:pa[3]},u=S.kv.ach.map[id];
+ M(`<div class="row"><div class="hi" style="width:64px;height:64px;font-size:30px;${u?'':'filter:grayscale(1);opacity:.6'}">${a.img?`<img src="${a.img}">`:esc(a.icon)}</div><div class="sp"><h2>${esc(a.name)}</h2><div class="mu sm">${u?'Conseguido el '+new Date(u).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}):'Pendiente'}</div></div>${cu?`<button class="ib" onclick="achForm('${id}')">${ic('edit',18)}</button>`:''}</div>${a.desc?`<div style="margin-top:14px">${esc(a.desc)}</div>`:''}${cu?`<div class="mu sm" style="margin-top:10px">${condTxt(cu)}${cu.xp?'. Recompensa: '+cu.xp+' XP':''}</div>`:''}${cu&&cu.cond.t==='manual'?`<button class="btn full${u?' ghost':''}" onclick="toggleAch('${id}')">${u?'Quitar marca':'Marcar como conseguido'}</button>`:''}`)}
+async function toggleAch(id){const m=S.kv.ach.map,a=S.kv.cach.list.find(x=>x.id===id);
+ if(m[id])delete m[id];else{m[id]=Date.now();hap([30,40,60]);if(a.xp&&!a.paid){a.paid=true;const o={id:uid(),d:today,k:'g',tid:'g',x:a.xp},s0=snap();S.adj.push(o);await put('adj',o);await put('kv',S.kv.cach);reindex();const d=diff(s0,snap());if(d.length)celebrate(d)}}
+ await put('kv',S.kv.ach);closeM();render()}
+
+/* copia de seguridad */
+function exp(){const j=JSON.stringify({v:1,classes:S.classes,skills:S.skills,habits:S.habits,ent:S.ent,adj:S.adj,prof:S.kv.prof,ach:S.kv.ach,cach:S.kv.cach});if(window.Android)Android.save(j);else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j]));a.download='life-rpg-backup.json';a.click()}}
+async function imp(inp){const f=inp.files[0];if(!f)return;try{const j=JSON.parse(await f.text());for(const [st,k] of [['classes','classes'],['skills','skills'],['habits','habits'],['ent','ent'],['adj','adj']])for(const o of j[k]||[])await put(st,o);if(j.prof)await put('kv',j.prof);if(j.ach)await put('kv',j.ach);if(j.cach)await put('kv',j.cach);await load();render('tab');scheduleAll();toast('Copia importada')}catch(x){toast('Archivo no válido')}}
+async function wipe(){if(!await confirmM('¿Borrar TODOS los datos?','No se puede deshacer.','Borrar'))return;for(const [st,arr] of [['classes',S.classes],['skills',S.skills],['habits',S.habits],['ent',S.ent],['adj',S.adj]])for(const o of arr)await del(st,o.id);await del('kv','ach');await del('kv','cach');S.classes=[];S.skills=[];S.habits=[];S.ent=[];S.adj=[];S.kv.ach={id:'ach',map:{}};S.kv.cach={id:'cach',list:[]};reindex();render('tab');scheduleAll()}
+window.appBack=()=>{if($('dg').style.display==='flex'){dgEnd(false);return true}if($('cel').style.display==='flex'){$('cel').style.display='none';return true}if($('sh').style.display==='flex'){closeM();return true}if(S.cid){S.cid=null;S.edit=false;render('pop');return true}if(S.tab!=='hoy'){go('hoy');return true}return false};
+open().then(load).then(()=>{render('tab');scheduleAll();setTimeout(()=>{const s=$('spl');s.style.opacity=0;setTimeout(()=>s.remove(),500)},450)});
+</script></body></html>
